@@ -1,0 +1,87 @@
+# Central Agent Configuration
+# Copie para config.yaml e ajuste
+
+# Servidor WebSocket
+server:
+  host: "0.0.0.0"        # Escuta em todas interfaces (Tailscale + localhost)
+  port: 8765             # Porta do WebSocket
+  # allowed_origins:      # Origens permitidas (CORS para WS handshake)
+  #   - "https://seu-usuario.github.io"
+  #   - "https://localhost:5173"
+  ping_interval: 25      # Segundos entre pings (heartbeat)
+  ping_timeout: 10       # Timeout para pong
+  max_message_size: 1048576  # 1MB max message
+
+# Autenticação PIN
+auth:
+  pin_length: 6
+  pin_ttl_seconds: 300   # 5 minutos
+  max_attempts: 5        # Tentativas antes de banir IP temporariamente
+  ban_duration_seconds: 60
+
+# Spotify / Spicetify
+spotify:
+  enabled: true
+  cli_path: "spicetify"  # Caminho do executável (PATH ou absoluto)
+  poll_interval_seconds: 2  # Intervalo para checar status (fallback se sem events)
+  # Se Spicetify suportar eventos no futuro, mude para event-driven
+
+# Launcher de Apps
+apps:
+  # Lista de apps pré-definidos (id -> comando)
+  # Use %PATH% para variáveis de ambiente, ~ para home
+  definitions:
+    - id: "chrome"
+      name: "Chrome"
+      icon: "🌐"
+      command: "start chrome"
+      args: ""
+    - id: "vscode"
+      name: "VS Code"
+      icon: "💻"
+      command: "code"
+      args: ""
+    - id: "terminal"
+      name: "Terminal"
+      icon: "💻"
+      command: "wt"
+      args: ""
+    - id: "spotify"
+      name: "Spotify"
+      icon: "🎵"
+      command: "start spotify:"
+      args: ""
+    - id: "discord"
+      name: "Discord"
+      icon: "💬"
+      command: "start discord:"
+      args: ""
+    - id: "obs"
+      name: "OBS Studio"
+      icon: "🎥"
+      command: "obs64"
+      args: ""
+    - id: "explorer"
+      name: "Explorer"
+      icon: "📁"
+      command: "explorer"
+      args: ""
+    - id: "taskmgr"
+      name: "Gerenciador de Tarefas"
+      icon: "📊"
+      command: "taskmgr"
+      args: ""
+
+# Monitoramento de Sistema
+monitor:
+  enabled: true
+  interval_seconds: 5
+  gpu_enabled: true      # Tenta usar GPUtil / nvidia-smi / WMI
+
+# Logging
+logging:
+  level: "INFO"          # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+  file: "logs/central-agent.log"
+  max_bytes: 10485760    # 10MB
+  backup_count: 5
