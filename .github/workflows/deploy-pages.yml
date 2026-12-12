@@ -29,19 +29,29 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
-        run: cd web && npm ci
+        run: |
+          cd web
+          npm ci
 
       - name: Type check
-        run: cd web && npm run typecheck 2>/dev/null || npx tsc --noEmit
+        run: |
+          cd web
+          npx tsc --noEmit
 
       - name: Lint
-        run: cd web && npm run lint
+        run: |
+          cd web
+          npm run lint
 
       - name: Test
-        run: cd web && npm run test
+        run: |
+          cd web
+          npm run test
 
       - name: Build
-        run: cd web && npm run build
+        run: |
+          cd web
+          npm run build
         env:
           BASE_URL: "/Central-StreamDeck-/"
 
