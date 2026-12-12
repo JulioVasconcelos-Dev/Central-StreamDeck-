@@ -7,6 +7,7 @@ export class AuthScreen {
   private app: App;
   private digits: HTMLInputElement[] = [];
   private currentIndex = 0;
+  public element: HTMLElement | null = null;
 
   constructor(app: App) {
     this.app = app;
@@ -32,7 +33,7 @@ export class AuthScreen {
         class: "pin-digit",
         type: "text",
         inputMode: "numeric",
-        maxLength: 1,
+        maxLength: "1",
         autocomplete: "one-time-code",
         "aria-label": `Dígito ${i + 1}`,
       });
@@ -61,6 +62,7 @@ export class AuthScreen {
       text.textContent = state.connected ? "Conectado - Insira PIN" : "Desconectado";
     });
 
+    this.element = container;
     return container;
   }
 

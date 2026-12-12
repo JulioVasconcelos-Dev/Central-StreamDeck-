@@ -15,6 +15,7 @@ export class HomeScreen {
   private gridEl: HTMLElement;
   private monitorEl: HTMLElement | null = null;
   private apps: AppDef[] = [];
+  public element: HTMLElement | null = null;
 
   constructor(app: App) {
     this.app = app;
@@ -48,18 +49,12 @@ export class HomeScreen {
       text.textContent = state.connected ? "Conectado" : "Desconectado";
     });
 
-    // Request apps list on connect
-    this.app.subscribe((state) => {
-      if (state.connected && this.apps.length === 0) {
-        // Apps list comes via WS message
-      }
-    });
-
     // Start monitor subscription
     if (this.app.getState().connected) {
       this.app.sendMonitorSubscribe(5000);
     }
 
+    this.element = container;
     return container;
   }
 

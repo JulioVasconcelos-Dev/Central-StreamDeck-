@@ -3,7 +3,7 @@
 import { App } from "../app";
 import { createElement } from "../utils/dom";
 import { AlbumArt } from "../components/album-art";
-import { ProgressBar } from "../components/progress";
+import { createProgressBar, ProgressBar } from "../components/progress";
 
 interface Track {
   id: string;
@@ -25,20 +25,21 @@ export class SpotifyScreen {
   private app: App;
   private albumArt: AlbumArt;
   private progressBar: ProgressBar;
-  private titleEl: HTMLElement;
-  private artistEl: HTMLElement;
-  private playPauseBtn: HTMLButtonElement;
+  private titleEl!: HTMLElement;
+  private artistEl!: HTMLElement;
+  private playPauseBtn!: HTMLButtonElement;
   private state: SpotifyState = {
     playing: false,
     track: null,
     position: 0,
     duration: 0,
   };
+  public element: HTMLElement | null = null;
 
   constructor(app: App) {
     this.app = app;
     this.albumArt = new AlbumArt();
-    this.progressBar = new ProgressBar();
+    this.progressBar = createProgressBar();
   }
 
   render(): HTMLElement {
@@ -89,6 +90,7 @@ export class SpotifyScreen {
     // Progress bar seek
     this.progressBar.onSeek = (pos) => this.app.sendSpotifySeek(pos);
 
+    this.element = container;
     return container;
   }
 

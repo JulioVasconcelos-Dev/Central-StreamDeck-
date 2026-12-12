@@ -17,6 +17,21 @@ interface AppState {
 
 type StateListener = (state: AppState) => void;
 
+// Common screen interface
+interface Screen {
+  render(): HTMLElement;
+}
+
+interface HomeScreenType extends Screen {
+  updateApps(apps: Array<{ id: string; name: string; icon: string }>): void;
+  updateMonitor(data: any): void;
+}
+
+interface SpotifyScreenType extends Screen {
+  updateState(msg: any): void;
+  updateTrack(track: any): void;
+}
+
 export class App {
   private state: AppState = {
     screen: "auth",
@@ -25,7 +40,9 @@ export class App {
   };
   private listeners: Set<StateListener> = new Set();
   private ws: WebSocketClient;
-  private screens: Map<ScreenId, HTMLElement> = new Map();
+  private screens: Map<ScreenId, Screen> = new Map();
+  private homeScreen: HomeScreenType | null = null;
+  private spotifyScreen: SpotifyScreenType | null = null;
   private gestureHandler: GestureHandler;
   private currentScreenEl: HTMLElement | null = null;
 
@@ -45,12 +62,17 @@ export class App {
 
   mount(root: HTMLElement) {
     // Create screens
-    this.screens.set("auth", new AuthScreen(this).render());
-    this.screens.set("home", new HomeScreen(this).render());
-    this.screens.set("spotify", new SpotifyScreen(this).render());
+    const authScreen = new AuthScreen(this);
+    this.homeScreen = new HomeScreen(this);
+    this.spotifyScreen = new SpotifyScreen(this);
+
+    this.screens.set("auth", authScreen);
+    this.screens.set("home", this.homeScreen);
+    this.screens.set("spotify", this.spotifyScreen);
 
     // Append all screens to root
-    for (const [id, el] of this.screens) {
+    for (const [id, screen] of this.screens) {
+      const el = screen.render();
       el.classList.add("screen");
       el.id = `screen-${id}`;
       root.appendChild(el);
@@ -67,11 +89,9 @@ export class App {
   }
 
   private connect() {
-    // In production, this would be the GitHub Pages URL
-    // For dev, we use localhost
     const wsUrl = import.meta.env.DEV
       ? "wss://localhost:8765"
-      : "wss://your-tailscale-ip:8765"; // Configure via settings later
+      : "wss://your-tailscale-ip:8765";
     this.ws.connect(wsUrl);
   }
 
@@ -85,16 +105,16 @@ export class App {
         Toast.show(msg.reason || "PIN inválido", "error");
         break;
       case "apps:list":
-        this.getScreen("home")?.updateApps(msg.apps);
+        this.homeScreen?.updateApps(msg.apps);
         break;
       case "spotify:state":
-        this.getScreen("spotify")?.updateState(msg);
+        this.spotifyScreen?.updateState(msg);
         break;
       case "spotify:track":
-        this.getScreen("spotify")?.updateTrack(msg.track);
+        this.spotifyScreen?.updateTrack(msg.track);
         break;
       case "monitor:data":
-        this.getScreen("home")?.updateMonitor(msg);
+        this.homeScreen?.updateMonitor(msg);
         break;
       case "error":
         Toast.show(msg.message, "error");
@@ -127,25 +147,24 @@ export class App {
     if (this.currentScreenEl) {
       this.currentScreenEl.classList.remove("active");
       this.currentScreenEl.classList.add("exiting");
-      // Wait for exit animation
       setTimeout(() => {
         this.currentScreenEl!.classList.remove("exiting");
         this.currentScreenEl!.style.display = "none";
       }, 150);
     }
 
-    const nextEl = this.screens.get(screen);
-    if (nextEl) {
-      nextEl.style.display = "flex";
-      // Force reflow for animation
-      nextEl.offsetHeight;
-      nextEl.classList.add("active");
-      this.currentScreenEl = nextEl;
+    const screenInstance = this.screens.get(screen);
+    if (screenInstance) {
+      const nextEl = (screenInstance as any).render?.() ?? (screenInstance as any).element;
+      // Find the already rendered element
+      const el = document.getElementById(`screen-${screen}`);
+      if (el) {
+        el.style.display = "flex";
+        el.offsetHeight;
+        el.classList.add("active");
+        this.currentScreenEl = el;
+      }
     }
-  }
-
-  getScreen<T extends HTMLElement>(id: ScreenId): T | null {
-    return this.screens.get(id) as T | null;
   }
 
   // WebSocket actions
@@ -184,13 +203,13 @@ export class App {
   destroy() {
     this.gestureHandler.detach();
     this.ws.disconnect();
-    for (const el of this.screens.values()) {
-      el.remove();
+    for (const screen of this.screens.values()) {
+      const el = (screen as any).element;
+      if (el) el.remove();
     }
   }
 }
 
-// Global types for debug
 declare global {
   interface Window {
     __CENTRAL_APP__: App;
