@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  base: "/central/", // GitHub Pages repo name
+  base: "/Central-StreamDeck-/", // GitHub Pages repo name (exact repo name)
   build: {
     target: "es2022",
     minify: "esbuild",
@@ -28,8 +28,8 @@ export default defineConfig({
         background_color: "#1a1a2e",
         display: "fullscreen",
         orientation: "portrait-primary",
-        scope: "/central/",
-        start_url: "/central/",
+        scope: "/Central-StreamDeck-/",
+        start_url: "/Central-StreamDeck-/",
         icons: [
           {
             src: "pwa-192.png",
